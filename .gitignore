@@ -24,3 +24,13 @@ __pycache__/
 /outputs/
 /dist/
 .DS_Store
+# Keep reports and local studies private by default.
+review.html
+!assets/review.html
+review.json
+review.md
+study.json
+plan.json
+!examples/study.json
+!examples/plan.json
+evidence.json

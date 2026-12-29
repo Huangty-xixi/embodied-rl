@@ -1,0 +1,536 @@
+{
+  "schema": 1,
+  "project": "合成示例 · 轮式底盘",
+  "baseline": "reference",
+  "required_checks": [
+    "直行",
+    "停车"
+  ],
+  "matrix": {
+    "bend:0": {
+      "speed": 0.6,
+      "turn": 0.2,
+      "grip": 0.65
+    },
+    "bend:1": {
+      "speed": 0.8,
+      "turn": 0.2,
+      "grip": 0.8
+    },
+    "bend:2": {
+      "speed": 1,
+      "turn": 0.4,
+      "grip": 0.8
+    },
+    "bend:3": {
+      "speed": -0.5,
+      "turn": 0.3,
+      "grip": 0.75
+    },
+    "bend:4": {
+      "speed": 0.8,
+      "turn": 0.2,
+      "grip": 0.55
+    }
+  },
+  "targets": [
+    {
+      "name": "前进缓弯",
+      "bounds": {
+        "speed": [
+          0.55,
+          0.95
+        ],
+        "turn": [
+          0.18,
+          0.28
+        ]
+      }
+    },
+    {
+      "name": "高速反向",
+      "bounds": {
+        "speed": [
+          -1.4,
+          -1
+        ]
+      }
+    }
+  ],
+  "discovery": [
+    "reference",
+    "trial-a"
+  ],
+  "runs": [
+    {
+      "id": "reference",
+      "checks": {
+        "直行": true,
+        "停车": true
+      },
+      "results": {
+        "bend:0": {
+          "passed": false,
+          "guard": false,
+          "phase": "稳态",
+          "reason": "转速偏低"
+        },
+        "bend:1": {
+          "passed": false,
+          "guard": false,
+          "phase": "稳态",
+          "reason": "转速偏低"
+        },
+        "bend:2": {
+          "passed": false,
+          "guard": true,
+          "phase": "减速",
+          "reason": "超出跟踪阈值",
+          "offset_s": 0.18
+        },
+        "bend:3": {
+          "passed": true,
+          "guard": false
+        },
+        "bend:4": {
+          "passed": true,
+          "guard": false
+        }
+      }
+    },
+    {
+      "id": "trial-a",
+      "checks": {
+        "直行": true,
+        "停车": false
+      },
+      "results": {
+        "bend:0": {
+          "passed": false,
+          "guard": false,
+          "phase": "稳态",
+          "reason": "转速偏低"
+        },
+        "bend:1": {
+          "passed": false,
+          "guard": false,
+          "phase": "稳态",
+          "reason": "转速偏低"
+        },
+        "bend:2": {
+          "passed": false,
+          "guard": true,
+          "phase": "减速",
+          "reason": "超出跟踪阈值",
+          "offset_s": 0.19999999999999998
+        },
+        "bend:3": {
+          "passed": true,
+          "guard": false
+        },
+        "bend:4": {
+          "passed": false,
+          "guard": false,
+          "phase": "稳态",
+          "reason": "转速偏低"
+        }
+      }
+    },
+    {
+      "id": "trial-b",
+      "checks": {
+        "直行": true,
+        "停车": true
+      },
+      "results": {
+        "bend:0": {
+          "passed": true,
+          "guard": false
+        },
+        "bend:1": {
+          "passed": false,
+          "guard": false,
+          "phase": "稳态",
+          "reason": "转速偏低"
+        },
+        "bend:2": {
+          "passed": false,
+          "guard": true,
+          "phase": "减速",
+          "reason": "超出跟踪阈值",
+          "offset_s": 0.22
+        },
+        "bend:3": {
+          "passed": false,
+          "guard": true,
+          "phase": "减速",
+          "reason": "超出跟踪阈值",
+          "offset_s": 0.22
+        },
+        "bend:4": {
+          "passed": true,
+          "guard": false
+        }
+      }
+    },
+    {
+      "id": "trial-c",
+      "checks": {
+        "直行": true,
+        "停车": true
+      },
+      "results": {
+        "bend:0": {
+          "passed": true,
+          "guard": false
+        },
+        "bend:1": {
+          "passed": false,
+          "guard": false,
+          "phase": "稳态",
+          "reason": "转速偏低"
+        },
+        "bend:2": {
+          "passed": true,
+          "guard": false
+        },
+        "bend:3": {
+          "passed": true,
+          "guard": false
+        },
+        "bend:4": {
+          "passed": true,
+          "guard": false
+        }
+      }
+    }
+  ],
+  "windows": [
+    {
+      "config": {
+        "window": "onset",
+        "min_groups": 2,
+        "candidates": [
+          {
+            "id": "alignment",
+            "label": "降低转速误差",
+            "weights": {
+              "yaw_mae": -1
+            },
+            "epsilon": 0.00001
+          },
+          {
+            "id": "effort",
+            "label": "只看速度",
+            "weights": {
+              "speed_xy_mean": 1
+            },
+            "epsilon": 0.00001
+          }
+        ]
+      },
+      "samples": [
+        {
+          "run": "reference",
+          "suite": "bend",
+          "index": 0,
+          "condition": {
+            "speed": 0.6,
+            "turn": 0.2,
+            "grip": 0.65
+          },
+          "passed": false,
+          "features": {
+            "yaw_mae": 0.16,
+            "speed_xy_mean": 0.6
+          }
+        },
+        {
+          "run": "reference",
+          "suite": "bend",
+          "index": 1,
+          "condition": {
+            "speed": 0.8,
+            "turn": 0.2,
+            "grip": 0.8
+          },
+          "passed": false,
+          "features": {
+            "yaw_mae": 0.16,
+            "speed_xy_mean": 0.8
+          }
+        },
+        {
+          "run": "reference",
+          "suite": "bend",
+          "index": 2,
+          "condition": {
+            "speed": 1,
+            "turn": 0.4,
+            "grip": 0.8
+          },
+          "passed": false,
+          "features": {
+            "yaw_mae": 0.16,
+            "speed_xy_mean": 1
+          }
+        },
+        {
+          "run": "reference",
+          "suite": "bend",
+          "index": 3,
+          "condition": {
+            "speed": -0.5,
+            "turn": 0.3,
+            "grip": 0.75
+          },
+          "passed": true,
+          "features": {
+            "yaw_mae": 0.01,
+            "speed_xy_mean": 0.5
+          }
+        },
+        {
+          "run": "reference",
+          "suite": "bend",
+          "index": 4,
+          "condition": {
+            "speed": 0.8,
+            "turn": 0.2,
+            "grip": 0.55
+          },
+          "passed": true,
+          "features": {
+            "yaw_mae": 0.01,
+            "speed_xy_mean": 0.8
+          }
+        },
+        {
+          "run": "trial-a",
+          "suite": "bend",
+          "index": 0,
+          "condition": {
+            "speed": 0.6,
+            "turn": 0.2,
+            "grip": 0.65
+          },
+          "passed": false,
+          "features": {
+            "yaw_mae": 0.162,
+            "speed_xy_mean": 0.62
+          }
+        },
+        {
+          "run": "trial-a",
+          "suite": "bend",
+          "index": 1,
+          "condition": {
+            "speed": 0.8,
+            "turn": 0.2,
+            "grip": 0.8
+          },
+          "passed": false,
+          "features": {
+            "yaw_mae": 0.162,
+            "speed_xy_mean": 0.8200000000000001
+          }
+        },
+        {
+          "run": "trial-a",
+          "suite": "bend",
+          "index": 2,
+          "condition": {
+            "speed": 1,
+            "turn": 0.4,
+            "grip": 0.8
+          },
+          "passed": false,
+          "features": {
+            "yaw_mae": 0.162,
+            "speed_xy_mean": 1.02
+          }
+        },
+        {
+          "run": "trial-a",
+          "suite": "bend",
+          "index": 3,
+          "condition": {
+            "speed": -0.5,
+            "turn": 0.3,
+            "grip": 0.75
+          },
+          "passed": true,
+          "features": {
+            "yaw_mae": 0.012,
+            "speed_xy_mean": 0.52
+          }
+        },
+        {
+          "run": "trial-a",
+          "suite": "bend",
+          "index": 4,
+          "condition": {
+            "speed": 0.8,
+            "turn": 0.2,
+            "grip": 0.55
+          },
+          "passed": false,
+          "features": {
+            "yaw_mae": 0.162,
+            "speed_xy_mean": 0.8200000000000001
+          }
+        },
+        {
+          "run": "trial-b",
+          "suite": "bend",
+          "index": 0,
+          "condition": {
+            "speed": 0.6,
+            "turn": 0.2,
+            "grip": 0.65
+          },
+          "passed": true,
+          "features": {
+            "yaw_mae": 0.014,
+            "speed_xy_mean": 0.64
+          }
+        },
+        {
+          "run": "trial-b",
+          "suite": "bend",
+          "index": 1,
+          "condition": {
+            "speed": 0.8,
+            "turn": 0.2,
+            "grip": 0.8
+          },
+          "passed": false,
+          "features": {
+            "yaw_mae": 0.164,
+            "speed_xy_mean": 0.8400000000000001
+          }
+        },
+        {
+          "run": "trial-b",
+          "suite": "bend",
+          "index": 2,
+          "condition": {
+            "speed": 1,
+            "turn": 0.4,
+            "grip": 0.8
+          },
+          "passed": false,
+          "features": {
+            "yaw_mae": 0.164,
+            "speed_xy_mean": 1.04
+          }
+        },
+        {
+          "run": "trial-b",
+          "suite": "bend",
+          "index": 3,
+          "condition": {
+            "speed": -0.5,
+            "turn": 0.3,
+            "grip": 0.75
+          },
+          "passed": false,
+          "features": {
+            "yaw_mae": 0.164,
+            "speed_xy_mean": 0.54
+          }
+        },
+        {
+          "run": "trial-b",
+          "suite": "bend",
+          "index": 4,
+          "condition": {
+            "speed": 0.8,
+            "turn": 0.2,
+            "grip": 0.55
+          },
+          "passed": true,
+          "features": {
+            "yaw_mae": 0.014,
+            "speed_xy_mean": 0.8400000000000001
+          }
+        },
+        {
+          "run": "trial-c",
+          "suite": "bend",
+          "index": 0,
+          "condition": {
+            "speed": 0.6,
+            "turn": 0.2,
+            "grip": 0.65
+          },
+          "passed": true,
+          "features": {
+            "yaw_mae": 0.016,
+            "speed_xy_mean": 0.6599999999999999
+          }
+        },
+        {
+          "run": "trial-c",
+          "suite": "bend",
+          "index": 1,
+          "condition": {
+            "speed": 0.8,
+            "turn": 0.2,
+            "grip": 0.8
+          },
+          "passed": false,
+          "features": {
+            "yaw_mae": 0.166,
+            "speed_xy_mean": 0.8600000000000001
+          }
+        },
+        {
+          "run": "trial-c",
+          "suite": "bend",
+          "index": 2,
+          "condition": {
+            "speed": 1,
+            "turn": 0.4,
+            "grip": 0.8
+          },
+          "passed": true,
+          "features": {
+            "yaw_mae": 0.016,
+            "speed_xy_mean": 1.06
+          }
+        },
+        {
+          "run": "trial-c",
+          "suite": "bend",
+          "index": 3,
+          "condition": {
+            "speed": -0.5,
+            "turn": 0.3,
+            "grip": 0.75
+          },
+          "passed": true,
+          "features": {
+            "yaw_mae": 0.016,
+            "speed_xy_mean": 0.56
+          }
+        },
+        {
+          "run": "trial-c",
+          "suite": "bend",
+          "index": 4,
+          "condition": {
+            "speed": 0.8,
+            "turn": 0.2,
+            "grip": 0.55
+          },
+          "passed": true,
+          "features": {
+            "yaw_mae": 0.016,
+            "speed_xy_mean": 0.8600000000000001
+          }
+        }
+      ]
+    }
+  ]
+}

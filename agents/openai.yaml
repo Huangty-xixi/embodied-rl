@@ -1,0 +1,4 @@
+interface:
+  display_name: "具身强化学习离线评审"
+  short_description: "复盘机器人训练，检查动作退化和测评遗漏，用已有轨迹筛选奖励方案"
+  default_prompt: "用 $embodied-rl 离线复核训练记录，解释重复失败和漏测项目，给出下一组对照建议，先不开训。"

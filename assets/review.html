@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+<title>离线复盘 · Embodied RL</title>
+<style>
+:root{color-scheme:light;--ink:#132c32;--green:#11604f;--teal:#1a7261;--line:#d8dfdb;--muted:#536765;--red:#9c392b;--orange:#8b5005;--bg:#f4f5f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main,header>div,footer{width:min(1160px,92vw);margin:auto}
+header{color:white;background:#122f32;border-top:4px solid #6bd6ae;padding:27px 0 36px}header .row,.row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.brand{letter-spacing:2.1px;font-size:12px;font-weight:700;color:#acdfc7}.brand b{margin-right:11px;padding:3px 6px;background:#adf2c7;color:#0a382f;letter-spacing:0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,39px);font-weight:620;line-height:1.35;margin:24px 0 6px}
+header p{font-size:14px;color:#c1d4d2}h2{font-size:21px;letter-spacing:-.3px}h3{font-size:16px}
+main{padding:24px 0 10px}main>section,.box{border-radius:14px;border:1px solid var(--line);background:#fff;padding:24px;min-width:0}
+main>section,.split{margin-bottom:20px}.split{display:grid;gap:18px;grid-template-columns:1fr 1fr}
+.caption,small,footer{font-size:13px;color:var(--muted)}.caption{margin:5px 0 16px}footer{padding:0 0 32px;overflow-wrap:anywhere}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:26px}
+.kpis>div{border-left:1px solid #456560;padding-left:18px}.kpis>div:first-child{padding:0;border:0}.kpis b{display:block;font-size:clamp(23px,3.7vw,34px);line-height:1.4;letter-spacing:-1px;font-weight:600}.kpis span{color:#b4d0cd;font-size:13px}
+.eyebrow{font-size:11px;letter-spacing:1px;color:var(--teal);font-weight:700;display:block;margin-bottom:3px}
+button,select{font:inherit;font-size:13px;padding:6px 11px;border-radius:8px;background:white;border:1px solid #cbd6d2;color:var(--ink);cursor:pointer}
+button:hover,select:hover{border-color:var(--green)}button:focus-visible,select:focus-visible{outline:3px solid #be8200;outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+header button{background:transparent;color:white;border-color:#638684}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+scroll-area{display:block;overflow-x:auto;max-width:100%;padding:0 0 3px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}
+td,th{padding:11px 13px;border-bottom:1px solid #e4eae6}th{font-size:12px;color:var(--muted);font-weight:500;background:#f6f8f5}
+th:first-child,td:first-child{text-align:left;padding-left:10px}td:first-child{font-weight:600}
+tbody tr:last-child td{border-bottom:0}.base{background:#f4faf6}.bad{color:var(--red)}.good{color:var(--green)}.warm{color:var(--orange)}
+.slab{display:flex;justify-content:space-between;align-items:start;gap:15px;padding:12px 0;border-top:1px solid var(--line)}.slab strong{white-space:nowrap;font-size:18px}
+.note{padding:16px 18px;background:#edf5f0;border-radius:9px;margin-top:12px;font-size:14px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:12px 0}
+.legend span:before{content:"";display:inline-block;margin-right:5px;width:9px;height:9px;border-radius:2px;background:var(--swatch)}
+#map td{padding:3px;border:0}#map th{text-align:center}#map th:first-child{text-align:left}#map td:first-child,#map th:first-child{position:sticky;left:0;background:white;z-index:1}
+#map td:first-child button{font:600 12px ui-monospace,Consolas,monospace;width:100%;padding:9px 12px;text-align:left}
+.tile{border-radius:5px;min-width:56px;text-align:center;padding:6px 7px;font-size:12px;font-weight:600}
+.fail{background:#ffe8b5;color:#73440a}.guard{background:#a73a2c;color:white}.pass{background:#d9eee4;color:#21644f}.unknown{background:#e3e7e6;color:#495d56}
+#detail{min-height:94px}#detail p{margin:6px 0 0}#actions{padding-left:20px;margin:14px 0 0}li{margin:9px 0}
+#ranking h3{margin:20px 0 0}.hr{border-top:1px solid var(--line);margin:12px 0}
+details{margin-top:13px}summary{cursor:pointer;color:var(--teal);font-size:14px}#notes:empty{display:none}
+@media(max-width:760px){.split{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr;gap:15px}.kpis>div:nth-child(3){border:0;padding-left:0}main>section,.box{padding:16px}main{padding-top:17px}.row{gap:9px}th,td{padding:9px 10px}header{padding:20px 0 25px}h1{margin-top:21px}.caption{margin-bottom:11px}}
+@media print{button:not(#map button),.filters{display:none}header{background:white;color:#112;}header p,.brand,.kpis span{color:#445}main>section,.box{break-inside:avoid}scroll-area{overflow:visible}table{font-size:10px}th,td{padding:5px}.tile{min-width:0}}
+</style></head>
+<body><header><div>
+<div class="row"><div class="brand"><b>RL</b> EMBODIED RL &nbsp; / &nbsp; 离线复盘</div><button id="print">打印报告</button></div>
+<h1 id="title"></h1><p id="subtitle"></p><div id="kpis" class="kpis"></div>
+</div></header>
+<main>
+<div class="split">
+<section class="box"><span class="eyebrow">01 · DIRECT COVERAGE</span><h2>这次练的动作，考到了吗？</h2><p class="caption">按预先声明的指令和环境区间检查，命中不代表动作达标。</p><div id="coverage"></div></section>
+<section class="box"><span class="eyebrow">02 · VALIDATION</span><h2>快速检查会漏掉什么？</h2><p id="explain" class="caption"></p><div id="valid"></div></section></div>
+<section id="observations" hidden><h2>归档里还有这些证据</h2><ul id="facts"></ul></section>
+<section><span class="eyebrow">03 · COMPARISON</span><h2>同场对照</h2><p class="caption" id="comparison"></p><scroll-area><table id="results"></table></scroll-area>
+<details id="notes"><summary>查看缺失和未通过的基础检查</summary><ul id="issues"></ul></details></section>
+<section><div class="row"><div><span class="eyebrow">04 · FAILURE MAP</span><h2>失败集中在哪里？</h2></div><div class="filters" id="filters"></div></div>
+<p class="caption">每列是一份策略，每行是一个曾失败的工况。选中左侧编号查看条件与异常时刻。</p>
+<div class="legend"><span style="--swatch:#75b797">通过</span><span style="--swatch:#ecb54c">未达标</span><span style="--swatch:#a73a2c">触发保护</span><span style="--swatch:#b6bfbc">缺测</span></div>
+<scroll-area><table id="map"></table></scroll-area><div class="note" id="detail" aria-live="polite"></div></section>
+<section id="awards"><span class="eyebrow">05 · REWARD CHECK</span><h2>哪些分数把失败的动作排在了前面？</h2><p class="caption">只比较相同条件下的成功和失败样本。每种工况等权。这些排序不能预测训练收益。</p><div id="ranking"></div></section>
+<section><span class="eyebrow">06 · NEXT STEP</span><h2>建议验证</h2><ol id="actions"></ol></section>
+</main><footer id="footer"></footer>
+<script id="data" type="application/json">/*REPORT_JSON*/</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), doc=JSON.parse($("data").textContent), rr=doc.recurring;
+const names=Object.keys(doc.runs), base=doc.runs[doc.baseline], rowList=Object.values(doc.runs);
+function node(tag,parent,text,cls){const t=document.createElement(tag);if(text!==undefined)t.textContent=text;if(cls)t.className=cls;parent.appendChild(t);return t}
+function head(tab,labels){const tr=node("tr",node("thead",tab));labels.forEach(label=>node("th",tr,label));return node("tbody",tab)}
+function row(body,items,cls){const tr=node("tr",body,undefined,cls);items.forEach(i=>{if(Array.isArray(i))node("td",tr,i[0],i[1]);else node("td",tr,i)});return tr}
+function fig(parent,value,label){const e=node("div",parent);node("b",e,value);node("span",e,label)}
+function slab(id,caption,detail,stat,cls){let el=node("div",$(id),undefined,"slab"),l=node("div",el);node("h3",l,caption);node("small",l,detail);node("strong",el,stat,cls)}
+$("title").textContent=doc.project;document.title=doc.project+" · 离线复盘";
+$("print").onclick=()=>window.print();
+$("subtitle").textContent="对照 "+doc.baseline+"　/　"+names.length+" 份策略　/　"+doc.total_cases+" 个计划工况　/　仅历史数据";
+const failures=rowList.reduce((a,b)=>a+b.failed.length,0),guards=rowList.reduce((a,b)=>a+b.guards.length,0),observed=failures+rowList.reduce((a,b)=>a+b.passed,0);
+fig($("kpis"),observed.toLocaleString(),"已记录试次");fig($("kpis"),failures,"未通过试次");fig($("kpis"),guards,"其中触发保护");fig($("kpis"),rr.locked.length,"早期共同未过工况");
+for(const c of doc.coverage){
+ const missing=c.matched.length?"已列出对应工况，还没有成绩。":"现有工况没有直接测到这个动作。";
+ const explanation=c.measured?c.measured_runs+" 个批次实测，"+c.measured+" 条中通过 "+c.successes+" 条。":missing;
+ slab("coverage",c.name,c.status+" · "+explanation+(c.unknown.length?"条件未知 "+c.unknown.length+" 项。":""),c.matched.length+" / "+c.total,!c.measured?"bad":c.status==="部分实测"||c.unknown.length?"warm":"good");
+}
+$("explain").textContent="用 "+rr.discovery.join("、")+" 共同失败的工况回查后续 "+rr.validation.length+" 批。";
+slab("valid","命中失败","漏报 "+rr.missed+" 次，误报 "+rr.false_alarms+" 次",rr.failures?rr.hits+" / "+rr.failures:"—","good");
+slab("valid","漏掉的保护","后续实测 "+rr.seen+" / "+rr.expected+" 条",rr.guards?rr.guard_missed+" / "+rr.guards:"—",rr.guard_missed?"bad":"good");
+$("comparison").textContent="相对 "+doc.baseline+" 逐项比较，失去和新增只统计两边都有结果的工况。";
+const tbody=head($("results"),["批次","通过 / 计划","缺测","保护","失去通过","新增通过","新增保护","判断"]);
+for(const s of rowList){
+ row(tbody,[s.id,s.passed+" / "+doc.total_cases,s.missing.length,s.guards.length,[s.lost.length,s.lost.length?"bad":""],[s.gained.length,s.gained.length?"good":""],[s.new_guards.length,s.new_guards.length?"bad":""],[s.status,["出现退步","仍有保护触发","基础项未通过"].includes(s.status)?"bad":s.status==="值得独立复测"?"good":s.status==="证据不足"?"warm":""]],s===base?"base":"");
+ for(const [label,li] of [["缺少",s.missing_checks],["未过",s.failed_checks],["新增保护",s.new_guards]])if(li.length)node("li",$("issues"),s.id+" "+label+"　"+li.join("、"));
+}
+if(!$("issues").children.length)$("notes").hidden=true;
+const labels={speed:"速度 m/s",yaw:"转速 rad/s",mu:"摩擦系数",delay:"延迟 ms",imu_ms:"IMU 延迟 ms",variant:"条件",kp:"位置增益比",kd:"阻尼比",abs_yaw:"转速绝对值 rad/s",turn:"转速 rad/s",grip:"摩擦系数"};
+function pretty(v){return typeof v==="number"?Number(v.toFixed(5)):v}
+function pick(c,b){
+ $("map").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+ const e=$("detail");e.replaceChildren();node("h3",e,c.id+"　·　"+c.count+" 次未通过"+(c.locked?"　·　早期共同失败":""));
+ node("p",e,Object.entries(c.conditions).map(([k,v])=>(Object.hasOwn(labels,k)?labels[k]:k)+" "+pretty(v)).join("　/　"),"caption");
+ for(const event of c.events)node("p",e,event.run+"　"+event.phase+(event.offset_s==null?"":"后 "+pretty(event.offset_s)+" s")+"　·　"+event.reason);
+}
+function show(mode){
+ const cols=$("map");cols.replaceChildren();const t=head(cols,["工况编号",...names]);
+ const data=rr.details.filter(c=>mode===0||mode===1&&c.locked||mode===2&&c.events.some(x=>x.guard)||mode===3&&!c.locked&&c.events.some(x=>rr.validation.includes(x.run)));
+ for(const c of data){
+  const tr=node("tr",t),b=node("button",node("td",tr),c.id);b.onclick=()=>pick(c,b);
+  for(const s of rowList){
+   const hit=c.events.find(x=>x.run===s.id),missing=s.missing.includes(c.id);
+   const style=missing?"unknown":!hit?"pass":hit.guard?"guard":"fail";
+   const a=node("div",node("td",tr),missing?"缺测":!hit?"通过":hit.guard?"保护":"未过","tile "+style);
+   if(hit)a.title=hit.phase+" · "+hit.reason;
+  }
+ }
+ if(data.length)pick(data[0],t.querySelector("button"));else $("detail").textContent="这个筛选条件下没有可显示的失败记录。";
+ [...$("filters").children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===mode)));
+}
+["全部","早期重复","涉及保护","快查漏报"].forEach((label,i)=>{node("button",$("filters"),label).onclick=()=>show(i)});
+show(0);
+$("awards").hidden=!doc.screens.length;
+for(const block of doc.screens){
+ const wrap=$("ranking"),s=block.summary,l=block.window==="entry"?"入弯":block.window==="release"?"松杆":block.window;
+ node("h3",wrap,l+"　·　"+s.matched_groups+" 个成败可比工况　/　"+s.pairs+" 对");
+ node("p",wrap,"纳入 "+s.traces+" 条，已说明排除 "+block.excluded.length+" 条。"+block.issues.join("。"),"caption");
+ const tb=head(node("table",node("scroll-area",wrap)),["候选","成功更高","失败更高","平局","工况等权正确率","结论"]);
+ for(const c of block.candidates)row(tb,[c.label,c.better,c.worse,c.ties,c.group_win_rate==null?"—":(100*c.group_win_rate).toFixed(1)+"%",[c.verdict,c.worse?"bad":""]]);
+ const bad=block.candidates.filter(c=>c.worse);if(bad.length){const info=node("details",wrap);node("summary",info,"展开每个方案分差最大的反例");
+ for(const c of bad){const p=c.worst_pair;node("p",info,c.label+"　·　"+p.suite+" #"+p.failed_index+"　成功 "+p.passed_run+" 得 "+pretty(p.passed_score)+"，失败 "+p.failed_run+" 得 "+pretty(p.failed_score))}}
+}
+if(doc.observations&&doc.observations.length){$("observations").hidden=false;for(const s of doc.observations)node("li",$("facts"),s)}
+for(const line of doc.actions)node("li",$("actions"),line);
+$("footer").textContent="Embodied RL　v"+doc.version+"　/　离线数据摘要 "+doc.input_hash.slice(0,16)+"　/　本次未训练或部署";
+</script></body></html>

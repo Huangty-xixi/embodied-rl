@@ -1,0 +1,30 @@
+{
+  "window": "entry",
+  "min_groups": 3,
+  "candidates": [
+    {
+      "id": "track_yaw",
+      "label": "减小转速跟踪误差",
+      "weights": {"yaw_mae": -1.0},
+      "epsilon": 0.00001
+    },
+    {
+      "id": "track_speed",
+      "label": "减小纵向速度跟踪误差",
+      "weights": {"vx_mae": -1.0},
+      "epsilon": 0.00001
+    },
+    {
+      "id": "joint_margin",
+      "label": "减小关节跟踪误差峰值",
+      "weights": {"joint_peak": -1.0},
+      "epsilon": 0.00001
+    },
+    {
+      "id": "body_stability",
+      "label": "减小机身平均倾角",
+      "weights": {"tilt_mean": -1.0},
+      "epsilon": 0.001
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "project": "合成示例 · 轮式底盘",
+  "required_checks": [
+    "直行",
+    "停车"
+  ],
+  "matrix": {
+    "bend:0": {
+      "speed": 0.6,
+      "turn": 0.2,
+      "grip": 0.65
+    },
+    "bend:1": {
+      "speed": 0.8,
+      "turn": 0.2,
+      "grip": 0.8
+    },
+    "bend:2": {
+      "speed": 1,
+      "turn": 0.4,
+      "grip": 0.8
+    },
+    "bend:3": {
+      "speed": -0.5,
+      "turn": 0.3,
+      "grip": 0.75
+    },
+    "bend:4": {
+      "speed": 0.8,
+      "turn": 0.2,
+      "grip": 0.55
+    },
+    "bend:5": {
+      "speed": -1.1,
+      "turn": 0.35,
+      "grip": 0.6
+    }
+  },
+  "targets": [
+    {
+      "name": "前进缓弯",
+      "bounds": {
+        "speed": [
+          0.55,
+          0.95
+        ],
+        "turn": [
+          0.18,
+          0.28
+        ]
+      }
+    },
+    {
+      "name": "高速反向",
+      "bounds": {
+        "speed": [
+          -1.4,
+          -1
+        ]
+      }
+    }
+  ]
+}
