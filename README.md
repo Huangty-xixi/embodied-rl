@@ -6,6 +6,21 @@ Offline review for robot reinforcement learning experiments. Check a test plan, 
 
 有两版策略都过了 2 道题，能直接换新的吗？先看它们各自丢了哪道题、有没有新触发保护，再看这几道题有没有考到你想改进的动作。这个工具把这些检查放在一起，生成一份本地就能打开的交互报告。
 
+## 轮足动作复核 V3.1
+
+[embodied-rl-v3](skills/embodied-rl-v3/SKILL.md) 是可独立使用的离线分析工具。原有复盘命令继续可用。V3.1 复核每个轮子的卸载、抬起、换位和落地，分别统计连续的左右交替及对角交替。它还能检查新模型是否只调整轮速，以及新动作改善时旧能力有没有退步。
+
+Run the standalone V3.1 motion and checkpoint analysis with Python 3.10+ and the standard library. It does not start a simulator, train a model or control hardware.
+
+从仓库根目录运行测试。将 [输入示例](skills/embodied-rl-v3/references/format.md) 中的 history JSON 保存为仓库外的 `history.json`，即可试跑第二行。
+
+```sh
+python -B -m unittest discover -s skills/embodied-rl-v3/tests
+python -B skills/embodied-rl-v3/scripts/review.py history ../history.json --out ../v3-demo
+```
+
+要在 Codex 里单独调用 `$embodied-rl-v3`，把 `skills/embodied-rl-v3` 目录完整复制到个人 Skills 目录下。分析真实动作时保留原始采样频率。只有轮速或低频视频时，无法确认四条腿是否交替承重。
+
 ## 两分钟试用
 
 需要 Python 3.10 或更高版本。运行命令只用标准库，无需 GPU、仿真器或 API 密钥。以下命令在 PowerShell 和常用 Unix shell 中都可使用。系统只有 `python3` 时把 `python` 替换为 `python3`。

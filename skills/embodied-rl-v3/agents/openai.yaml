@@ -1,0 +1,4 @@
+interface:
+  display_name: "轮足动作分析与训练回测 V3"
+  short_description: "从轨迹识别轮腿动作，逐轮检查正向变化、旧能力退步和预警是否过早"
+  default_prompt: "使用 $embodied-rl-v3 从早到晚核对这些训练记录，找出哪一轮首次出现动作改善或退步，并验证后续是否保持。"
